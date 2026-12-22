@@ -12,7 +12,7 @@ jobs:
     
     env:
       PORT: 4000
-      MONGO_URI: ${{ secrets.MONGO_URI }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
       ADMIN_SECRET: ${{ secrets.ADMIN_SECRET }}
       JWT_SECRET: ${{ secrets.JWT_SECRET }}
 
@@ -33,6 +33,10 @@ jobs:
         run: |
           cd backend
           pnpm install
+      - name: Generar Prisma Client
+        run: |
+          cd backend
+          pnpm exec prisma generate
       - name: Verificar typescript
         run: |
           cd backend
