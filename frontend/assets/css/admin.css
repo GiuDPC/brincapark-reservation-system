@@ -553,6 +553,52 @@ body {
   align-items: center;
 }
 
+/* Indicador de conexión */
+.connection-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #047857;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.connection-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+}
+
+.connection-pill.is-offline {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #b45309;
+}
+
+.connection-pill.is-offline .connection-dot {
+  background: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+}
+
+@media (max-width: 768px) {
+  .connection-pill {
+    height: 32px;
+    padding: 0 10px;
+  }
+
+  .connection-text {
+    display: none;
+  }
+}
+
 .btn-action {
   display: flex;
   align-items: center;
@@ -1401,28 +1447,104 @@ body {
 
 /* Días con reservas */
 .calendar-day.has-reservation {
-  background: linear-gradient(135deg, #e9d5ff 0%, #c4b5fd 100%);
-  color: #4c1d95;
-  font-weight: 700;
+  background: #f8fafc;
+  color: #0f172a;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px #e2e8f0;
 }
 
 .calendar-day.has-reservation::after {
-  content: "";
+  display: none;
+}
+
+.calendar-dots {
   position: absolute;
-  bottom: 4px;
+  bottom: 5px;
+  display: flex;
+  gap: 3px;
+}
+
+.calendar-dot {
   width: 5px;
   height: 5px;
-  background: #d946ef;
   border-radius: 50%;
+  display: inline-block;
+}
+
+.dot-aprobado {
+  background: #10b981;
+}
+
+.dot-pendiente {
+  background: #f59e0b;
+}
+
+.dot-cancelado {
+  background: #ef4444;
 }
 
 /* Día actual */
 .calendar-day.today {
-  background: linear-gradient(135deg, #d946ef 0%, #a855f7 100%);
-  color: white;
+  background: #eef2ff;
+  color: #4f46e5;
   font-weight: 800;
-  box-shadow: 0 4px 15px rgba(217, 70, 239, 0.4);
-  border: 3px solid white;
+  box-shadow: none;
+  border: 2px solid #c7d2fe;
+}
+
+.calendar-day.today.has-reservation {
+  background: #eef2ff;
+}
+
+.calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.calendar-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.calendar-legend .calendar-dot {
+  width: 7px;
+  height: 7px;
+}
+
+.calendar-legend-hint {
+  margin-left: auto;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.day-reserva-item {
+  text-align: left;
+  padding: 12px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  margin-bottom: 8px;
+  background: #ffffff;
+}
+
+.day-reserva-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.day-reserva-item small {
+  color: #64748b;
 }
 
 .calendar-day.other-month {

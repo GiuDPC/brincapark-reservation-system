@@ -266,6 +266,18 @@ function mostrarDashboard() {
   }
 }
 
+function actualizarEstadoConexion(online) {
+  const indicador = document.getElementById("connection-status");
+  if (!indicador) return;
+  indicador.classList.toggle("is-online", online);
+  indicador.classList.toggle("is-offline", !online);
+  const texto = indicador.querySelector(".connection-text");
+  if (texto) texto.textContent = online ? "Sincronizado con PostgreSQL" : "Modo Demo";
+  indicador.title = online
+    ? "Conexión activa con la API y PostgreSQL"
+    : "Mostrando datos de demostración locales";
+}
+
 // dataset demo
 function obtenerReservasSinteticasDemo() {
   const hoy = new Date();
@@ -400,6 +412,7 @@ async function cargarReservas() {
   try {
     console.log("Cargando reservas...");
     let loadedFromApi = false;
+    let apiRespondio = false;
 
     if (authToken && !authToken.startsWith("demo-session-token")) {
       try {
@@ -408,6 +421,7 @@ async function cargarReservas() {
         });
 
         if (response.ok) {
+          apiRespondio = true;
           const data = await response.json();
           if (Array.isArray(data) && data.length > 0) {
             reservas = data;
@@ -426,6 +440,8 @@ async function cargarReservas() {
       console.log("Activando dataset sintético demo...");
       reservas = obtenerReservasSinteticasDemo();
     }
+
+    actualizarEstadoConexion(apiRespondio);
 
     console.log(`${reservas.length} reservas cargadas`);
     renderizarTodo();
@@ -515,7 +531,16 @@ function renderTable() {
     return;
   }
 
-  tbody.innerHTML = filtradas.map(r => `
+  tbody.innerHTML = filtradas.map(r => {
+    const parqueSlug = String(r.parque || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/\s+/g, '-');
+    const estadoLabel = r.estadoReserva === 'aprobado' ? 'Aprobado'
+      : r.estadoReserva === 'cancelado' ? 'Cancelado' : 'Pendiente';
+
+    return `
     <tr>
       <td><div style="font-weight: 600;">${r.nombreCompleto}</div></td>
       <td>
@@ -524,14 +549,11 @@ function renderTable() {
       </td>
       <td>${r.fechaServicio}</td>
       <td>${r.horaReservacion}</td>
-      <td><span style="font-weight: 600; color: #7C3AED;">${r.parque}</span></td>
+      <td><span class="pill pill-parque pill-parque-${parqueSlug}">${r.parque}</span></td>
       <td>${r.paquete}</td>
       <td>${r.tipoEvento}</td>
       <td>
-        <select data-id="${r.id}" class="estado-select" style="${r.estadoReserva === 'aprobado' ? 'background:#D1FAE5; color:#065F46;' :
-      r.estadoReserva === 'cancelado' ? 'background:#FEE2E2; color:#991B1B;' :
-        'background:#FEF3C7; color:#92400E;'
-    }">
+        <select data-id="${r.id}" class="estado-select pill-estado pill-estado-${r.estadoReserva}" title="Estado: ${estadoLabel}" aria-label="Estado de la reserva">
           <option value="pendiente" ${r.estadoReserva === 'pendiente' ? 'selected' : ''}>Pendiente</option>
           <option value="aprobado" ${r.estadoReserva === 'aprobado' ? 'selected' : ''}>Aprobado</option>
           <option value="cancelado" ${r.estadoReserva === 'cancelado' ? 'selected' : ''}>Cancelado</option>
@@ -544,7 +566,8 @@ function renderTable() {
         </div>
       </td>
     </tr>
-  `).join('');
+  `;
+  }).join('');
 
   attachTableEventListeners();
 }
@@ -790,20 +813,36 @@ function renderCalendar() {
   }
 
   const today = new Date();
+  const estadoLabels = { aprobado: "Aprobada", pendiente: "Pendiente", cancelado: "Cancelada" };
   for (let i = 1; i <= lastDayDate; i++) {
     const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}-${String(i).padStart(2, "0")}`;
-    const hasReservation = reservas.some(r => r.fechaServicio === dateStr);
+    const delDia = reservas.filter(r => r.fechaServicio === dateStr);
+    const estados = [...new Set(delDia.map(r => r.estadoReserva))];
     const isToday = i === today.getDate() && currentMonth === today.getMonth() && currentYear === today.getFullYear();
     let classes = "calendar-day";
-    if (hasReservation) classes += " has-reservation";
+    if (delDia.length > 0) classes += " has-reservation";
     if (isToday) classes += " today";
-    html += `<div class="${classes}" onclick="showDayReservations('${dateStr}')">${i}</div>`;
+
+    const dots = estados.length
+      ? `<span class="calendar-dots">${estados.map(e => `<span class="calendar-dot dot-${e}"></span>`).join("")}</span>`
+      : "";
+    const resumen = delDia.length
+      ? `${delDia.length} reserva${delDia.length > 1 ? "s" : ""}: ${estados.map(e => estadoLabels[e] || e).join(", ")}`
+      : "Sin reservas";
+
+    html += `<div class="${classes}" onclick="showDayReservations('${dateStr}')" title="${resumen}">${i}${dots}</div>`;
   }
 
   for (let j = 1; j <= nextDays; j++) {
     html += `<div class="calendar-day other-month">${j}</div>`;
   }
-  html += "</div>";
+  html += `</div>
+    <div class="calendar-legend">
+      <span class="calendar-legend-item"><span class="calendar-dot dot-aprobado"></span>Aprobada</span>
+      <span class="calendar-legend-item"><span class="calendar-dot dot-pendiente"></span>Pendiente</span>
+      <span class="calendar-legend-item"><span class="calendar-dot dot-cancelado"></span>Cancelada</span>
+      <span class="calendar-legend-hint">Haz clic en un día para ver el detalle</span>
+    </div>`;
   calendarWidget.innerHTML = html;
 }
 
@@ -817,15 +856,19 @@ function changeMonth(direction) {
 function showDayReservations(dateStr) {
   const dayReservations = reservas.filter(r => r.fechaServicio === dateStr);
   if (dayReservations.length === 0) {
-    Swal.fire({ title: dateStr, text: "No hay reservas", icon: "info", confirmButtonColor: "#7C3AED" });
+    Swal.fire({ title: dateStr, text: "No hay reservas", icon: "info", confirmButtonColor: "#6366f1" });
     return;
   }
+  const estadoLabels = { aprobado: "Aprobado", pendiente: "Pendiente", cancelado: "Cancelado" };
   const html = dayReservations.map(r => `
-    <div style="text-align: left; padding: 1rem; border: 1px solid #E5E7EB; border-radius: 8px; margin-bottom: 0.5rem;">
-      <strong>${r.nombreCompleto}</strong><br>
-      <small>${r.parque} - ${r.horaReservacion}</small>
+    <div class="day-reserva-item">
+      <div class="day-reserva-top">
+        <strong>${r.nombreCompleto}</strong>
+        <span class="pill pill-estado pill-estado-${r.estadoReserva}">${estadoLabels[r.estadoReserva] || r.estadoReserva}</span>
+      </div>
+      <small>${r.parque} · ${r.horaReservacion} · ${r.tipoEvento || "Evento"}</small>
     </div>`).join("");
-  Swal.fire({ title: `Reservas ${dateStr}`, html: html, confirmButtonColor: "#7C3AED" });
+  Swal.fire({ title: `Reservas ${dateStr}`, html: html, confirmButtonColor: "#6366f1", width: 560 });
 }
 
 function updateNotifications() {
