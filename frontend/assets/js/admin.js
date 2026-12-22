@@ -272,9 +272,9 @@ function actualizarEstadoConexion(online) {
   indicador.classList.toggle("is-online", online);
   indicador.classList.toggle("is-offline", !online);
   const texto = indicador.querySelector(".connection-text");
-  if (texto) texto.textContent = online ? "Sincronizado con PostgreSQL" : "Modo Demo";
+  if (texto) texto.textContent = online ? "Sistema Activo" : "Modo Demo";
   indicador.title = online
-    ? "Conexión activa con la API y PostgreSQL"
+    ? "Conexión activa con la API"
     : "Mostrando datos de demostración locales";
 }
 
