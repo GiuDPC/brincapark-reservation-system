@@ -266,18 +266,6 @@ function mostrarDashboard() {
   }
 }
 
-function actualizarEstadoConexion(online) {
-  const indicador = document.getElementById("connection-status");
-  if (!indicador) return;
-  indicador.classList.toggle("is-online", online);
-  indicador.classList.toggle("is-offline", !online);
-  const texto = indicador.querySelector(".connection-text");
-  if (texto) texto.textContent = online ? "Sistema Activo" : "Modo Demo";
-  indicador.title = online
-    ? "Conexión activa con la API"
-    : "Mostrando datos de demostración locales";
-}
-
 // dataset demo
 function obtenerReservasSinteticasDemo() {
   const hoy = new Date();
@@ -412,7 +400,6 @@ async function cargarReservas() {
   try {
     console.log("Cargando reservas...");
     let loadedFromApi = false;
-    let apiRespondio = false;
 
     if (authToken && !authToken.startsWith("demo-session-token")) {
       try {
@@ -421,7 +408,6 @@ async function cargarReservas() {
         });
 
         if (response.ok) {
-          apiRespondio = true;
           const data = await response.json();
           if (Array.isArray(data) && data.length > 0) {
             reservas = data;
@@ -440,8 +426,6 @@ async function cargarReservas() {
       console.log("Activando dataset sintético demo...");
       reservas = obtenerReservasSinteticasDemo();
     }
-
-    actualizarEstadoConexion(apiRespondio);
 
     console.log(`${reservas.length} reservas cargadas`);
     renderizarTodo();

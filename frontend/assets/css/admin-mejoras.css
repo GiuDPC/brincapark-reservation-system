@@ -1131,10 +1131,6 @@
     gap: 0.5rem !important;
   }
 
-  .connection-pill {
-    height: 32px !important;
-  }
-
   .stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
@@ -1227,9 +1223,5 @@
 
   .header-title h1 {
     font-size: 1.2rem !important;
-  }
-
-  .connection-pill {
-    padding: 0 9px !important;
   }
 }
