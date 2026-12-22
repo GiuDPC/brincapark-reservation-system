@@ -1,17 +1,13 @@
-import mongoose from "mongoose";
+import { PrismaClient } from "@prisma/client";
 
-async function connectDB(): Promise<void> {
+export const prisma = new PrismaClient();
+
+export async function connectDB() {
   try {
-    await mongoose.connect(process.env.MONGO_URI!);
-    console.log("MongoDB conectado exitosamente");
-    console.log(`Base de datos: ${mongoose.connection.name}`);
-
-    
-  } catch (err) {
-    const error = err as Error;
-    console.error("Error conectando a MongoDB:", error.message);
+    await prisma.$connect();
+    console.log('Conectado a la base de datos');
+  } catch (error) {
+    console.error('Error al conectar a la base de datos:', error);
     process.exit(1);
   }
 }
-
-export default connectDB;

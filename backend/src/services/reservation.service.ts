@@ -1,32 +1,32 @@
+import { Reservation } from '@prisma/client';
 import reservationRepository from '../repositories/reservation.repository';
 import AppError from '../utils/AppError';
-import { IReservation } from '../models/Reservation';
 
 class ReservationService {
-    async createReservation(data: Partial<IReservation>): Promise<IReservation> {
+    async createReservation(data: Partial<Reservation>): Promise<Reservation> {
         // validamos datos
         this.validateReservation(data);
 
-        //verificar datos duplicados
+        // verificar datos duplicados
         const exists = await reservationRepository.findByDateAndPark(
             data.fechaServicio!,
             data.horaReservacion!,
             data.parque!
         );
- 
+
         if (exists) {
             throw new AppError('Ya existe una reserva para esta fecha y hora', 400);
         }
 
-        //creamos la reserva
+        // creamos la reserva
         return await reservationRepository.create(data);
     }
 
-    async getAllReservations(): Promise<IReservation[]> {
+    async getAllReservations(): Promise<Reservation[]> {
         return await reservationRepository.findAll();
     }
 
-    async getReservationById(id: string): Promise<IReservation> {
+    async getReservationById(id: string): Promise<Reservation> {
         const reservation = await reservationRepository.findById(id);
         if (!reservation) {
             throw new AppError('Reserva no encontrada', 404);
@@ -34,31 +34,30 @@ class ReservationService {
         return reservation;
     }
 
-    async updateReservation(id: string, data: Partial<IReservation>): Promise<IReservation> {
-        //aqui verifico si existe eas reserva
+    async updateReservation(id: string, data: Partial<Reservation>): Promise<Reservation> {
+        // aqui verifico si existe esa reserva
         await this.getReservationById(id);
 
-        //verificamos datos duplicados excluyendo el dato actual
+        // verificamos datos duplicados excluyendo el dato actual
         const exists = await reservationRepository.findByDateAndPark(
             data.fechaServicio!,
             data.horaReservacion!,
             data.parque!
         );
 
-        if (exists && String(exists._id) !== id) {
+        if (exists && exists.id !== id) {
             throw new AppError('El horario ya esta ocupado', 409);
         }
 
-        return await reservationRepository.update(id, data) as IReservation;
-
+        return await reservationRepository.update(id, data) as Reservation;
     }
 
-    async deleteReservation(id: string): Promise<IReservation> {
+    async deleteReservation(id: string): Promise<Reservation> {
         await this.getReservationById(id);
-        return await reservationRepository.delete(id) as IReservation;
+        return await reservationRepository.delete(id) as Reservation;
     }
 
-    validateReservation(data: Partial<IReservation>): void {
+    validateReservation(data: Partial<Reservation>): void {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const phoneRegex = /^[0-9]{11}$/;
 

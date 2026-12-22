@@ -1,20 +1,20 @@
+import { Config, Reservation } from '@prisma/client';
 import configRepository from '../repositories/config.repository';
-import { IConfig } from '../models/Config';
-import { IReservation } from '../models/Reservation';
 
 class PricingService {
-    async calculatePrice(reserva: IReservation) {
+    async calculatePrice(reserva: Reservation) {
         const config = await configRepository.getConfig();
         return this.calculatePriceWithConfig(reserva, config);
     }
 
-    calculatePriceWithConfig(reserva: IReservation, config: IConfig) {
+    calculatePriceWithConfig(reserva: Reservation, config: Config) {
         const esFinDeSemana = this.isWeekend(reserva.fechaServicio);
+        const paquetes = config.paquetes as any; // Tipado para el campo Json de Prisma
 
         const preciosMap = {
-            mini: esFinDeSemana ? config.paquetes.mini.viernes : config.paquetes.mini.lunes,
-            mediano: esFinDeSemana ? config.paquetes.mediano.viernes : config.paquetes.mediano.lunes,
-            full: esFinDeSemana ? config.paquetes.full.viernes : config.paquetes.full.lunes,
+            mini: esFinDeSemana ? paquetes.mini.viernes : paquetes.mini.lunes,
+            mediano: esFinDeSemana ? paquetes.mediano.viernes : paquetes.mediano.lunes,
+            full: esFinDeSemana ? paquetes.full.viernes : paquetes.full.lunes,
         };
 
         return preciosMap[reserva.paquete as keyof typeof preciosMap];

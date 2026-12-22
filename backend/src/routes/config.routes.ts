@@ -1,12 +1,13 @@
 import express, { Request, Response, NextFunction } from "express";
 const router = express.Router();
-import Config, { IConfig } from "../models/Config";
+import { Prisma } from "@prisma/client";
 import adminAuth from "../middleware/adminAuth";
+import configRepository from "../repositories/config.repository";
 
 // GET - config actual
 router.get("/", async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const config = await (Config as any).getConfig();
+    const config = await configRepository.getConfig();
     return res.json(config);
   } catch (err) {
     next(err);
@@ -68,7 +69,7 @@ router.put("/", adminAuth, async (req: Request, res: Response, next: NextFunctio
     }
 
     // Actualizar configuración
-    const updates: Partial<IConfig> = {};
+    const updates: Prisma.ConfigUpdateInput = {};
     if (moneda) updates.moneda = moneda;
     if (tasaBCV !== undefined) updates.tasaBCV = tasaBCV;
     if (tickets) updates.tickets = tickets;
@@ -76,17 +77,16 @@ router.put("/", adminAuth, async (req: Request, res: Response, next: NextFunctio
 
     // Si es demo, simular actualización para no alterar precios reales en producción
     if ((req as any).user && (req as any).user.isDemo) {
-      const currentConfig = await (Config as any).getConfig();
-      const currentObj = currentConfig.toObject ? currentConfig.toObject() : currentConfig;
+      const currentConfig = await configRepository.getConfig();
       return res.json({
-        ...currentObj,
+        ...currentConfig,
         ...updates,
         isDemo: true,
         message: "Configuración actualizada exitosamente (Modo Demo Protegido)",
       });
     }
 
-    const config = await (Config as any).updateConfig(updates);
+    const config = await configRepository.updateConfig(updates);
     return res.json(config);
   } catch (err) {
     next(err);
@@ -100,7 +100,9 @@ router.get("/precios", async (req: Request, res: Response, next: NextFunction) =
     res.set('Pragma', 'no-cache');
     res.set('Expires', '0');
 
-    const config = await (Config as any).getConfig() as IConfig;
+    const config = await configRepository.getConfig();
+    const tickets = config.tickets as any;
+    const paquetes = config.paquetes as any;
 
     const precios: any = {
       moneda: config.moneda,
@@ -112,7 +114,7 @@ router.get("/precios", async (req: Request, res: Response, next: NextFunction) =
     // Convertir precios de tickets
     const ticketKeys = ["min15", "min30", "min60", "fullday", "combo"] as const;
     for (const key of ticketKeys) {
-      const precioUSD = config.tickets[key];
+      const precioUSD = tickets[key];
       precios.tickets[key] = {
         USD: precioUSD,
         BS: Math.round(precioUSD * config.tasaBCV * 100) / 100,
@@ -128,28 +130,28 @@ router.get("/precios", async (req: Request, res: Response, next: NextFunction) =
     for (const paquete of paqueteKeys) {
       precios.paquetes[paquete] = {
         lunes: {
-          USD: config.paquetes[paquete].lunes,
+          USD: paquetes[paquete].lunes,
           BS:
-            Math.round(config.paquetes[paquete].lunes * config.tasaBCV * 100) /
+            Math.round(paquetes[paquete].lunes * config.tasaBCV * 100) /
             100,
           actual:
             config.moneda === "USD"
-              ? config.paquetes[paquete].lunes
+              ? paquetes[paquete].lunes
               : Math.round(
-                config.paquetes[paquete].lunes * config.tasaBCV * 100
+                paquetes[paquete].lunes * config.tasaBCV * 100
               ) / 100,
         },
         viernes: {
-          USD: config.paquetes[paquete].viernes,
+          USD: paquetes[paquete].viernes,
           BS:
             Math.round(
-              config.paquetes[paquete].viernes * config.tasaBCV * 100
+              paquetes[paquete].viernes * config.tasaBCV * 100
             ) / 100,
           actual:
             config.moneda === "USD"
-              ? config.paquetes[paquete].viernes
+              ? paquetes[paquete].viernes
               : Math.round(
-                config.paquetes[paquete].viernes * config.tasaBCV * 100
+                paquetes[paquete].viernes * config.tasaBCV * 100
               ) / 100,
         },
       };

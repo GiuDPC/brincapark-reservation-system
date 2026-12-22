@@ -1,8 +1,8 @@
 import express, { Request, Response, NextFunction } from "express";
 const router = express.Router();
 import jwt from "jsonwebtoken";
-import Reservation from "../models/Reservation";
 import adminAuth, { AuthRequest } from "../middleware/adminAuth";
+import reservationRepository from "../repositories/reservation.repository";
 
 // LOGIN - No requiere autenticación
 router.post("/login", async (req: Request, res: Response) => {
@@ -53,7 +53,7 @@ router.use(adminAuth);
 // GET - Obtener todas las reservas
 router.get("/reservas", async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const all = await Reservation.find().sort({ createdAt: -1 });
+    const all = await reservationRepository.findAll();
     res.json(all);
   } catch (err) {
     next(err);
@@ -63,7 +63,7 @@ router.get("/reservas", async (req: Request, res: Response, next: NextFunction) 
 // PATCH - Actualizar estado de una reserva
 router.patch("/reservas/:id", async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
-    const { id } = req.params;
+    const id = req.params.id as string;
     const { estado } = req.body;
 
     if (!["pendiente", "aprobado", "cancelado"].includes(estado)) {
@@ -73,23 +73,20 @@ router.patch("/reservas/:id", async (req: AuthRequest, res: Response, next: Next
     // Si es demo, simular éxito para no alterar la base de datos de producción
     if (req.user && typeof req.user === "object" && (req.user as any).isDemo) {
       return res.json({
-        _id: id,
+        id,
         estadoReserva: estado,
         isDemo: true,
         message: "Estado actualizado exitosamente (Modo Demo)",
       });
     }
 
-    const reserva = await Reservation.findByIdAndUpdate(
-      id,
-      { estadoReserva: estado },
-      { new: true }
-    );
-
-    if (!reserva) {
+    // Verificamos que exista antes de actualizar (para devolver 404 si no existe)
+    const existing = await reservationRepository.findById(id);
+    if (!existing) {
       return res.status(404).json({ error: "Reserva no encontrada" });
     }
 
+    const reserva = await reservationRepository.update(id, { estadoReserva: estado });
     res.json(reserva);
   } catch (err) {
     next(err);
@@ -99,7 +96,9 @@ router.patch("/reservas/:id", async (req: AuthRequest, res: Response, next: Next
 // DELETE - Eliminar una reserva
 router.delete("/reservas/:id", async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
-    // Si es demo, simular éxito para no eliminar reservas reales de MongoDB Atlas
+    const id = req.params.id as string;
+
+    // Si es demo, simular éxito para no eliminar reservas reales
     if (req.user && typeof req.user === "object" && (req.user as any).isDemo) {
       return res.json({
         message: "Reserva eliminada exitosamente (Modo Demo)",
@@ -107,10 +106,12 @@ router.delete("/reservas/:id", async (req: AuthRequest, res: Response, next: Nex
       });
     }
 
-    const deleted = await Reservation.findByIdAndDelete(req.params.id);
-    if (!deleted) {
+    const existing = await reservationRepository.findById(id);
+    if (!existing) {
       return res.status(404).json({ error: "Reserva no encontrada" });
     }
+
+    await reservationRepository.delete(id);
     res.json({ message: "Reserva eliminada" });
   } catch (err) {
     next(err);
@@ -118,4 +119,3 @@ router.delete("/reservas/:id", async (req: AuthRequest, res: Response, next: Nex
 });
 
 export default router;
-

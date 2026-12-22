@@ -1,20 +1,19 @@
 import { describe, it, expect } from 'vitest';
+import { Reservation, HoraReservacion, Parque } from '@prisma/client';
 import reservationService from '../../src/services/reservation.service';
-
-import { IReservation } from '../../src/models/Reservation';
 
 // Test simple del ReservationService (solo validaciones)
 describe('ReservationService', () => {
 
     describe('validateReservation', () => {
-        const validData: Partial<IReservation> = {
+        const validData: Partial<Reservation> = {
             nombreCompleto: 'Juan Pérez',
             correo: 'juan@email.com',
             telefono: '04241234567',
             paquete: 'mini',
             fechaServicio: '2024-01-15',
-            horaReservacion: '10am-1pm',
-            parque: 'Maracaibo'
+            horaReservacion: HoraReservacion.H_10AM_1PM,
+            parque: Parque.Maracaibo
         };
 
         it('debería pasar validación con datos válidos', () => {

@@ -1,0 +1,63 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Moneda{
+  USD
+  BS
+}
+
+enum HoraReservacion {
+  H_10AM_1PM @map("10AM-1PM")
+  H_2PM_5PM @map("2PM-5PM")
+  H_6PM_9PM @map("6PM-9PM")
+}
+
+enum Parque {
+  Maracaibo
+  Caracas
+  Punto_Fijo @map("Punto Fijo")
+}
+
+enum EstadoReservacion {
+  pendiente
+  aprobado
+  cancelado
+}
+
+model Config {
+  id String @id @default(cuid())
+  moneda Moneda @default(USD)
+  tasaBCV Float @default(948.46)
+  tickets Json
+  paquetes Json
+  isSingleton Boolean @unique @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Reservation {
+  id String @id @default(cuid())
+  nombreCompleto String
+  correo String
+  telefono String
+  paquete String
+  fechaServicio String
+  horaReservacion HoraReservacion
+  parque Parque
+  estadoUbicacion String
+  tipoEvento String
+  estadoReserva EstadoReservacion @default(pendiente)
+  createdAt DateTime @default(now())
+}

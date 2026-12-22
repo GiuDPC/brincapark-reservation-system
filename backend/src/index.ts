@@ -5,7 +5,7 @@ import cors from "cors";
 import morgan from "morgan";
 import helmet from "helmet";
 
-import connectDB from "./config/db";
+import {connectDB, prisma} from "./config/db";
 import errorHandler from "./middleware/errorHandler.middleware";
 
 //rutas
@@ -21,16 +21,21 @@ app.use(cors());
 
 // healthcheck
 app.get("/health", async (req: Request, res: Response) => {
-  const mongoose = await import("mongoose");
-  const dbState = mongoose.default.connection.readyState;
-  const dbStatus = ["disconnected", "connected", "connecting", "disconnecting"];
+  let dbStatus = "disconnected";
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    dbStatus = "connected";
+  } catch (error) {
+    dbStatus = "disconnected";
+  }
   res.json({
     status: "ok",
     uptime: process.uptime(),
-    db: dbStatus[dbState] || "unknown",
+    db: dbStatus,
     timestamp: new Date().toISOString(),
-  });
+  })
 });
+
 
 app.use("/api/reservations", reservationRoutes);
 app.use("/api/analytics", analyticsRoutes);

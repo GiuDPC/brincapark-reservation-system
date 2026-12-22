@@ -1,7 +1,7 @@
 import configRepository from '../repositories/config.repository';
 import reservationRepository from '../repositories/reservation.repository';
 import pricingService from './pricing.service';
-import { IReservation } from '../models/Reservation';
+import { Config, Reservation } from '@prisma/client';
 
 class AnalyticsService {
 
