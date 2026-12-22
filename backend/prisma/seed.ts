@@ -305,7 +305,7 @@ const reservasBase: Array<Omit<Prisma.ReservationCreateManyInput, 'createdAt'>> 
     estadoReserva: EstadoReservacion.aprobado,
   },
   {
-    nombreCompleto: '�scar Enrique Villalobos',
+    nombreCompleto: 'Óscar Enrique Villalobos',
     correo: 'oscar.villalobos@hotmail.com',
     telefono: '04124446688',
     paquete: 'mediano',
