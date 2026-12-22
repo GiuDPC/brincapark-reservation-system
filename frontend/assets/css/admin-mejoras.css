@@ -1099,3 +1099,137 @@
   border-color: #fecaca;
   color: #b91c1c;
 }
+
+/* ── Responsive del dashboard ──────────────────────────────────────── */
+@media (max-width: 1024px) {
+  /* El botón hamburguesa debe ganar al .mobile-only base (display:none). */
+  .mobile-only {
+    display: flex !important;
+  }
+
+  .sidebar-new {
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .sidebar-new-nav {
+    flex: 0 0 auto;
+  }
+
+  .main-content {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .header-actions {
+    width: 100% !important;
+    justify-content: flex-start !important;
+    flex-wrap: wrap !important;
+    gap: 0.5rem !important;
+  }
+
+  .connection-pill {
+    height: 32px !important;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .stats-grid > .stat-card:last-child:nth-child(odd) {
+    grid-column: span 2;
+  }
+
+  .stat-card {
+    min-height: 96px !important;
+    padding: 16px !important;
+    gap: 10px !important;
+    border-radius: 12px !important;
+  }
+
+  .stat-icon {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 9px !important;
+  }
+
+  .stat-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .stat-label {
+    font-size: 10px !important;
+    letter-spacing: 0.04em !important;
+  }
+
+  .stat-value {
+    font-size: 1.35rem !important;
+  }
+
+  .widget-card,
+  .chart-container {
+    padding: 1rem !important;
+    border-radius: 14px !important;
+  }
+
+  .widget-body {
+    min-height: 240px !important;
+  }
+
+  .chart-body {
+    height: 240px !important;
+  }
+
+  .calendar-grid {
+    gap: 0.25rem !important;
+  }
+
+  .calendar-day {
+    border-radius: 8px !important;
+    font-size: 0.8rem !important;
+  }
+
+  .calendar-legend-hint {
+    display: none;
+  }
+
+  .table-container {
+    padding: 0.75rem !important;
+  }
+
+  .table-wrapper {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-x: contain;
+  }
+
+  #tabla-reservas {
+    min-width: 760px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .stats-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .stats-grid > .stat-card:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+
+  .stat-card {
+    min-height: 84px !important;
+  }
+
+  .header-title h1 {
+    font-size: 1.2rem !important;
+  }
+
+  .connection-pill {
+    padding: 0 9px !important;
+  }
+}

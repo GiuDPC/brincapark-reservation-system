@@ -101,15 +101,17 @@ function initFormulario() {
 function initParallax() {
   const hero = document.querySelector('.hero');
   const heroImage = document.querySelector('.hero-image');
-  if (!hero) return;
+  if (!hero || !heroImage) return;
+
+  // En móvil el parallax por JS compite con el scroll táctil y lo hace sentir trabado.
+  if (window.matchMedia('(max-width: 768px)').matches) return;
 
   let ticking = false;
-  const isMobile = window.innerWidth < 768;
-  const parallaxFactor = isMobile ? 0.15 : 0.3;
+  const parallaxFactor = 0.3;
 
   function updateParallax() {
     const scrolled = window.pageYOffset;
-    if (scrolled <= hero.offsetHeight && heroImage) {
+    if (scrolled <= hero.offsetHeight) {
       heroImage.style.transform = `translateY(${scrolled * parallaxFactor}px)`;
     }
     ticking = false;
@@ -165,7 +167,17 @@ function initApp() {
   document.addEventListener('click', window.menuListener);
 
   const navbar = document.querySelector(".navbar");
-  if (navbar) window.addEventListener("scroll", () => navbar.classList.toggle("scrolled", window.scrollY > 50));
+  if (navbar) {
+    let navTicking = false;
+    window.addEventListener("scroll", () => {
+      if (navTicking) return;
+      navTicking = true;
+      requestAnimationFrame(() => {
+        navbar.classList.toggle("scrolled", window.scrollY > 50);
+        navTicking = false;
+      });
+    }, { passive: true });
+  }
 
   if (document.getElementById("gallery-carousel")) initCarousel();
   if (document.getElementById("reservation-form")) initFormulario();
