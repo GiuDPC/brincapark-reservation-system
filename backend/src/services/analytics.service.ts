@@ -1,12 +1,24 @@
 import configRepository from '../repositories/config.repository';
-import reservationRepository from '../repositories/reservation.repository';
+import reservationRepository, { ReservationResponse } from '../repositories/reservation.repository';
 import pricingService from './pricing.service';
-import { Config, Reservation } from '@prisma/client';
+
+const capitalizar = (texto: string) =>
+    texto.charAt(0).toUpperCase() + texto.slice(1);
+
+const parseFecha = (fecha?: string): Date | null => {
+    if (!fecha) return null;
+    const [year, month, day] = fecha.split('-').map(Number);
+    if (!year || !month || !day) return null;
+    return new Date(year, month - 1, day);
+};
+
+const sumarPrecio = (reserva: ReservationResponse, config: any) =>
+    Number(pricingService.calculatePriceWithConfig(reserva, config)) || 0;
 
 class AnalyticsService {
 
 
-    async getStats()  {
+    async getStats() {
         const reservas = await reservationRepository.findAll();
         const aprobadas = reservas.filter(r => r.estadoReserva === 'aprobado');
         const pendientes = reservas.filter(r => r.estadoReserva === 'pendiente');
@@ -15,25 +27,25 @@ class AnalyticsService {
         const config = await configRepository.getConfig();
         let ingresoTotal = 0;
         for (const reserva of aprobadas) {
-            ingresoTotal += pricingService.calculatePriceWithConfig(reserva, config);
+            ingresoTotal += sumarPrecio(reserva, config);
         }
 
         // Ingreso promedio
         const ingresoPromedio = aprobadas.length > 0 ? ingresoTotal / aprobadas.length : 0;
 
-        // Tasa de conversion (pendientes que se volvieron aprobados)
+        // Tasa de conversion (aprobadas sobre el total de reservas)
         const tasaConversion = reservas.length > 0
-            ? ((aprobadas.length / reservas.length) * 100).toFixed(2)
+            ? Number(((aprobadas.length / reservas.length) * 100).toFixed(2))
             : 0;
 
         // Por tipo de evento
         const porTipoEvento: Record<string, number> = {};
         reservas.forEach(r => {
-            const tipo = r.tipoEvento || 'Otros';
+            const tipo = (r.tipoEvento || '').trim() || 'Otros';
             porTipoEvento[tipo] = (porTipoEvento[tipo] || 0) + 1;
         });
 
-        // Por parque
+        // Por parque (el repositorio ya devuelve las etiquetas legibles)
         const porParque: Record<string, number> = {};
         reservas.forEach(r => {
             porParque[r.parque] = (porParque[r.parque] || 0) + 1;
@@ -42,67 +54,71 @@ class AnalyticsService {
         // Dia mas popular (por fecha de servicio)
         const diasSemana: Record<string, number> = {};
         reservas.forEach(r => {
-            if (r.fechaServicio) {
-                const [year, month, day] = r.fechaServicio.split('-').map(Number);
-                const fecha = new Date(year, month - 1, day);
-                const diaSemana = fecha.toLocaleDateString('es', { weekday: 'long' });
-                diasSemana[diaSemana] = (diasSemana[diaSemana] || 0) + 1;
-            }
+            const fecha = parseFecha(r.fechaServicio);
+            if (!fecha) return;
+            const diaSemana = fecha.toLocaleDateString('es', { weekday: 'long' });
+            diasSemana[diaSemana] = (diasSemana[diaSemana] || 0) + 1;
         });
         const diaMasPopular = Object.keys(diasSemana).length > 0
-            ? Object.entries(diasSemana).sort((a, b) => (b[1] as number) - (a[1] as number))[0][0]
-            : 'N/A';
+            ? capitalizar(Object.entries(diasSemana).sort((a, b) => b[1] - a[1])[0][0])
+            : 'Sin datos';
 
         // Paquete mas vendido
         const paquetes: Record<string, number> = {};
         reservas.forEach(r => {
-            paquetes[r.paquete] = (paquetes[r.paquete] || 0) + 1;
+            const paquete = (r.paquete || '').trim() || 'Otros';
+            paquetes[paquete] = (paquetes[paquete] || 0) + 1;
         });
         const paqueteMasVendido = Object.keys(paquetes).length > 0
             ? Object.entries(paquetes).sort((a, b) => b[1] - a[1])[0][0]
-            : 'N/A';
+            : 'Sin datos';
 
         return {
             totalReservas: reservas.length,
             reservasAprobadas: aprobadas.length,
             reservasPendientes: pendientes.length,
             reservasCanceladas: reservas.filter(r => r.estadoReserva === 'cancelado').length,
-            ingresoTotal: ingresoTotal,
-            ingresoPromedio: ingresoPromedio,
-            tasaConversion: Number(tasaConversion),
+            ingresoTotal: Number(ingresoTotal.toFixed(2)),
+            ingresoPromedio: Number(ingresoPromedio.toFixed(2)),
+            tasaConversion,
             moneda: 'USD',
-            porTipoEvento: porTipoEvento,
-            porParque: porParque,
-            diaMasPopular: diaMasPopular.charAt(0).toUpperCase() + diaMasPopular.slice(1),
-            paqueteMasVendido: paqueteMasVendido
+            porTipoEvento,
+            porParque,
+            diaMasPopular,
+            paqueteMasVendido
         };
     }
 
     async getMonthlyData() {
         const reservas = await reservationRepository.findAll();
         const ahora = new Date();
-        const meses = [];
+        const meses: Array<{ key: string; mes: string; reservas: number; ingresos: number }> = [];
 
         for (let i = 5; i >= 0; i--) {
             const fecha = new Date(ahora.getFullYear(), ahora.getMonth() - i, 1);
             const mes = fecha.toLocaleString('es', { month: 'short' });
             const anio = fecha.getFullYear();
-            meses.push({ mes: `${mes} ${anio}`, reservas: 0, ingresos: 0 });
+            meses.push({
+                key: `${anio}-${fecha.getMonth()}`,
+                mes: `${mes} ${anio}`,
+                reservas: 0,
+                ingresos: 0
+            });
         }
 
         const config = await configRepository.getConfig();
         for (const reserva of reservas) {
-            const fechaReserva = new Date(reserva.createdAt);
-            const mesIndex = meses.findIndex(m => {
-                const [mesNombre, anio] = m.mes.split(' ');
-                const mesNum = fechaReserva.toLocaleString('es', { month: 'short' });
-                return mesNombre === mesNum && Number(anio) == fechaReserva.getFullYear();
-            });
+            // Preferimos la fecha de servicio (YYYY-MM-DD) y caemos a createdAt.
+            const fechaReserva = parseFecha(reserva.fechaServicio) || new Date(reserva.createdAt);
+            if (isNaN(fechaReserva.getTime())) continue;
+
+            const key = `${fechaReserva.getFullYear()}-${fechaReserva.getMonth()}`;
+            const mesIndex = meses.findIndex(m => m.key === key);
 
             if (mesIndex !== -1) {
                 meses[mesIndex].reservas++;
                 if (reserva.estadoReserva === 'aprobado') {
-                    meses[mesIndex].ingresos += pricingService.calculatePriceWithConfig(reserva, config);
+                    meses[mesIndex].ingresos += sumarPrecio(reserva, config);
                 }
             }
         }
@@ -110,7 +126,7 @@ class AnalyticsService {
         return {
             meses: meses.map(m => m.mes),
             reservas: meses.map(m => m.reservas),
-            ingresos: meses.map(m => m.ingresos),
+            ingresos: meses.map(m => Number(m.ingresos.toFixed(2))),
             moneda: 'USD'
         };
     }
@@ -144,7 +160,7 @@ class AnalyticsService {
         for (const correo in clientesMap) {
             const reservasCliente = reservas.filter(r => r.correo === correo && r.estadoReserva === 'aprobado');
             for (const reserva of reservasCliente) {
-                clientesMap[correo].totalGastado += pricingService.calculatePriceWithConfig(reserva, config);
+                clientesMap[correo].totalGastado += sumarPrecio(reserva, config);
             }
         }
 
@@ -178,15 +194,18 @@ class AnalyticsService {
             if (porParque[r.parque] !== undefined) {
                 porParque[r.parque]++;
             }
-            // Contar por paquete
-            if (porPaquete[r.paquete] !== undefined) {
-                porPaquete[r.paquete]++;
-            }
+            // Contar por paquete (normalizando nombres como "Paquete Mini (30 personas)")
+            const paquete = String(r.paquete || '').toLowerCase();
+            const clave = paquete.includes('mini') ? 'mini'
+                : paquete.includes('mediano') ? 'mediano'
+                    : paquete.includes('full') ? 'full'
+                        : null;
+            if (clave) porPaquete[clave]++;
         });
 
         return {
             total: canceladas.length,
-            tasaCancelacion: reservas.length > 0 ? (canceladas.length / reservas.length * 100).toFixed(2) : 0,
+            tasaCancelacion: reservas.length > 0 ? Number((canceladas.length / reservas.length * 100).toFixed(2)) : 0,
             porParque: porParque,
             porPaquete: porPaquete
         };

@@ -692,74 +692,59 @@ body {
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 1.5rem;
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.stats-grid-secondary {
+  margin-top: 0.25rem;
   margin-bottom: 2rem;
 }
 
+/* ── KPI cards: sistema visual unificado ───────────────────────────── */
 .stat-card {
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 2rem;
-  padding: 1.5rem;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 20px 24px;
+  min-height: 104px;
   display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  box-shadow: 0 8px 32px rgba(31, 38, 135, 0.07);
-  transition: all 0.3s ease;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
   position: relative;
   overflow: hidden;
 }
 
 .stat-card::before {
-  content: "";
-  position: absolute;
-  right: -1.5rem;
-  top: -1.5rem;
-  width: 6rem;
-  height: 6rem;
-  border-radius: 50%;
-  filter: blur(40px);
-  z-index: 0;
-  opacity: 0.4;
-  transition: opacity 0.3s ease;
+  display: none;
 }
 
 .stat-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 15px 40px rgba(31, 38, 135, 0.12);
+  transform: translateY(-2px);
+  border-color: #cbd5e1;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
 }
 
-.stat-card:hover::before {
-  opacity: 0.6;
-}
-
-/* Colores de las stat cards */
-.stat-primary::before {
-  background: #7c3aed;
-}
-
-.stat-success::before {
-  background: #10b981;
-}
-
-.stat-warning::before {
-  background: #f59e0b;
-}
-
-.stat-info::before {
-  background: #3b82f6;
-}
-
-.stat-purple::before {
-  background: #8b5cf6;
+/* Acentos por tarjeta (solo icono + fondo pastel) */
+.stat-primary,
+.stat-success,
+.stat-warning,
+.stat-info,
+.stat-purple,
+.stat-conversion,
+.stat-average,
+.stat-day,
+.stat-package {
+  background: #ffffff;
 }
 
 .stat-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 1rem;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -768,50 +753,72 @@ body {
   z-index: 1;
 }
 
+.stat-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
 .stat-primary .stat-icon {
-  background: rgba(124, 58, 237, 0.15);
-  color: var(--primary);
+  background: rgba(99, 102, 241, 0.1);
+  color: #6366f1;
 }
 
-.stat-success .stat-icon {
-  background: rgba(16, 185, 129, 0.15);
-  color: var(--success);
+.stat-success .stat-icon,
+.stat-average .stat-icon {
+  background: rgba(16, 185, 129, 0.1);
+  color: #10b981;
 }
 
-.stat-warning .stat-icon {
-  background: rgba(245, 158, 11, 0.15);
-  color: var(--warning);
+.stat-warning .stat-icon,
+.stat-conversion .stat-icon {
+  background: rgba(245, 158, 11, 0.1);
+  color: #d97706;
 }
 
-.stat-info .stat-icon {
-  background: rgba(59, 130, 246, 0.15);
-  color: var(--info);
+.stat-info .stat-icon,
+.stat-day .stat-icon {
+  background: rgba(59, 130, 246, 0.1);
+  color: #3b82f6;
 }
 
-.stat-purple .stat-icon {
-  background: rgba(139, 92, 246, 0.15);
-  color: var(--purple);
+.stat-purple .stat-icon,
+.stat-package .stat-icon {
+  background: rgba(139, 92, 246, 0.1);
+  color: #8b5cf6;
 }
 
 .stat-content {
   flex: 1;
+  min-width: 0;
   position: relative;
   z-index: 1;
 }
 
 .stat-label {
-  color: var(--text-gray);
-  font-size: 0.8rem;
-  font-weight: 700;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  margin-bottom: 0.25rem;
+  margin: 0 0 4px;
 }
 
 .stat-value {
-  font-size: 2rem;
-  font-weight: 900;
-  color: var(--text-dark);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+
+.stat-sublabel {
+  font-size: 12px;
+  font-weight: 500;
+  color: #94a3b8;
+  margin: 4px 0 0;
 }
 
 /* CONTENEDOR DE CARTAS */

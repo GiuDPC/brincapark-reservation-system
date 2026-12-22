@@ -281,7 +281,7 @@ function obtenerReservasSinteticasDemo() {
 
   return [
     {
-      _id: "demo-res-01",
+      id: "demo-res-01",
       nombreCompleto: "Carlos Mendoza",
       correo: "carlos.mendoza@email.com",
       telefono: "+58 414 123 4567",
@@ -295,7 +295,7 @@ function obtenerReservasSinteticasDemo() {
       createdAt: new Date().toISOString()
     },
     {
-      _id: "demo-res-02",
+      id: "demo-res-02",
       nombreCompleto: "Valeria Gómez",
       correo: "valeria.gomez@gmail.com",
       telefono: "+58 412 987 6543",
@@ -309,7 +309,7 @@ function obtenerReservasSinteticasDemo() {
       createdAt: new Date().toISOString()
     },
     {
-      _id: "demo-res-03",
+      id: "demo-res-03",
       nombreCompleto: "Alejandro Pérez",
       correo: "alejandro.perez@hotmail.com",
       telefono: "+58 424 555 1212",
@@ -323,7 +323,7 @@ function obtenerReservasSinteticasDemo() {
       createdAt: new Date().toISOString()
     },
     {
-      _id: "demo-res-04",
+      id: "demo-res-04",
       nombreCompleto: "Mariana Rivas",
       correo: "mariana.rivas@outlook.com",
       telefono: "+58 416 333 4455",
@@ -337,7 +337,7 @@ function obtenerReservasSinteticasDemo() {
       createdAt: new Date().toISOString()
     },
     {
-      _id: "demo-res-05",
+      id: "demo-res-05",
       nombreCompleto: "Daniela Castillo",
       correo: "daniela.castillo@empresa.com",
       telefono: "+58 414 777 8899",
@@ -351,7 +351,7 @@ function obtenerReservasSinteticasDemo() {
       createdAt: new Date().toISOString()
     },
     {
-      _id: "demo-res-06",
+      id: "demo-res-06",
       nombreCompleto: "Roberto Silva",
       correo: "roberto.silva@yahoo.com",
       telefono: "+58 424 999 1122",
@@ -365,7 +365,7 @@ function obtenerReservasSinteticasDemo() {
       createdAt: new Date().toISOString()
     },
     {
-      _id: "demo-res-07",
+      id: "demo-res-07",
       nombreCompleto: "Gabriela Hernández",
       correo: "gabriela.h@gmail.com",
       telefono: "+58 412 444 3322",
@@ -379,7 +379,7 @@ function obtenerReservasSinteticasDemo() {
       createdAt: new Date().toISOString()
     },
     {
-      _id: "demo-res-08",
+      id: "demo-res-08",
       nombreCompleto: "José Luis Morales",
       correo: "jmorales@logistica.ve",
       telefono: "+58 414 888 2211",
@@ -528,7 +528,7 @@ function renderTable() {
       <td>${r.paquete}</td>
       <td>${r.tipoEvento}</td>
       <td>
-        <select data-id="${r._id}" class="estado-select" style="${r.estadoReserva === 'aprobado' ? 'background:#D1FAE5; color:#065F46;' :
+        <select data-id="${r.id}" class="estado-select" style="${r.estadoReserva === 'aprobado' ? 'background:#D1FAE5; color:#065F46;' :
       r.estadoReserva === 'cancelado' ? 'background:#FEE2E2; color:#991B1B;' :
         'background:#FEF3C7; color:#92400E;'
     }">
@@ -539,8 +539,8 @@ function renderTable() {
       </td>
       <td>
         <div class="action-buttons">
-          <button class="btn-edit" onclick="editarReserva('${r._id}')">Editar</button>
-          <button class="btn-delete" onclick="eliminarReservaUI('${r._id}')">Eliminar</button>
+          <button class="btn-edit" onclick="editarReserva('${r.id}')">Editar</button>
+          <button class="btn-delete" onclick="eliminarReservaUI('${r.id}')">Eliminar</button>
         </div>
       </td>
     </tr>
@@ -589,7 +589,8 @@ function attachTableEventListeners() {
       } catch (err) {
         console.error("Error:", err);
         sel.disabled = false;
-        sel.value = reservas.find(r => r._id === id).estadoReserva;
+        const reserva = reservas.find(r => (r.id || r._id) === id);
+        if (reserva) sel.value = reserva.estadoReserva;
         Swal.fire({ text: "Error actualizando estado", icon: "error", confirmButtonColor: "#7C3AED" });
       }
     });
@@ -635,7 +636,7 @@ window.eliminarReservaUI = async (id) => {
  * EDITAR RESERVA DEL FORMULARIO COMPLETO
  */
 window.editarReserva = async (id) => {
-  const r = reservas.find(item => item._id === id);
+  const r = reservas.find(item => (item.id || item._id) === id);
   if (!r) return;
 
   const { value: formValues } = await Swal.fire({

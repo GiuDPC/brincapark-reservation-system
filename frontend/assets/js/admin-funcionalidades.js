@@ -158,7 +158,7 @@ function mostrarNotificaciones() {
       lista.innerHTML = `<div class="notification-item"><div class="notification-title">No hay notificaciones</div></div>`;
     } else {
       lista.innerHTML = pendientes.map(r => `
-        <div class="notification-item unread" data-id="${r._id}">
+        <div class="notification-item unread" data-id="${r.id || r._id}">
           <div class="notification-title">Nueva reserva pendiente</div>
           <div class="notification-message">${r.nombreCompleto} - ${r.parque} - ${r.fechaServicio}</div>
         </div>

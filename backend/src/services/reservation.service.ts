@@ -1,9 +1,9 @@
 import { Reservation } from '@prisma/client';
-import reservationRepository from '../repositories/reservation.repository';
+import reservationRepository, { ReservationResponse } from '../repositories/reservation.repository';
 import AppError from '../utils/AppError';
 
 class ReservationService {
-    async createReservation(data: Partial<Reservation>): Promise<Reservation> {
+    async createReservation(data: Partial<Reservation>): Promise<ReservationResponse> {
         // validamos datos
         this.validateReservation(data);
 
@@ -22,11 +22,11 @@ class ReservationService {
         return await reservationRepository.create(data);
     }
 
-    async getAllReservations(): Promise<Reservation[]> {
+    async getAllReservations(): Promise<ReservationResponse[]> {
         return await reservationRepository.findAll();
     }
 
-    async getReservationById(id: string): Promise<Reservation> {
+    async getReservationById(id: string): Promise<ReservationResponse> {
         const reservation = await reservationRepository.findById(id);
         if (!reservation) {
             throw new AppError('Reserva no encontrada', 404);
@@ -34,7 +34,7 @@ class ReservationService {
         return reservation;
     }
 
-    async updateReservation(id: string, data: Partial<Reservation>): Promise<Reservation> {
+    async updateReservation(id: string, data: Partial<Reservation>): Promise<ReservationResponse> {
         // aqui verifico si existe esa reserva
         await this.getReservationById(id);
 
@@ -49,12 +49,12 @@ class ReservationService {
             throw new AppError('El horario ya esta ocupado', 409);
         }
 
-        return await reservationRepository.update(id, data) as Reservation;
+        return await reservationRepository.update(id, data) as ReservationResponse;
     }
 
-    async deleteReservation(id: string): Promise<Reservation> {
+    async deleteReservation(id: string): Promise<ReservationResponse> {
         await this.getReservationById(id);
-        return await reservationRepository.delete(id) as Reservation;
+        return await reservationRepository.delete(id) as ReservationResponse;
     }
 
     validateReservation(data: Partial<Reservation>): void {

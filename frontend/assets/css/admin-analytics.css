@@ -1,30 +1,19 @@
 /* Estilos adicionales para métricas avanzadas y analytics */
 
-/* Metricas adicionales y colores claros y legibles */
-.stat-conversion {
-  background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 100%);
-  color: white;
-}
-
-.stat-average {
-  background: linear-gradient(135deg, #f472b6 0%, #ec4899 100%);
-  color: white;
-}
-
-.stat-day {
-  background: linear-gradient(135deg, #22d3ee 0%, #06b6d4 100%);
-  color: white;
-}
-
+/* Las KPI de analytics comparten el sistema visual unificado de admin.css.
+   Aquí solo se mantienen los nombres de clase como hooks semánticos. */
+.stat-conversion,
+.stat-average,
+.stat-day,
 .stat-package {
-  background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
-  color: white;
+  /* sin fondos saturados: el acento vive en el icono */
 }
 
 .stat-sublabel {
-  font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.8);
-  margin-top: 0.25rem;
+  font-size: 12px;
+  font-weight: 500;
+  color: #94a3b8;
+  margin: 4px 0 0;
 }
 
 /* Top clientes */
